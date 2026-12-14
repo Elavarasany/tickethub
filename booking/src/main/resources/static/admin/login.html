@@ -39,10 +39,18 @@
         message.textContent = "";
 
         try {
+            const csrfResponse = await fetch("/api/admin/auth/csrf", {
+                credentials: "same-origin"
+            });
+            if (!csrfResponse.ok) throw new Error("Unable to initialize security token.");
+            const csrf = await csrfResponse.json();
+
             const response = await fetch("/api/admin/auth/login", {
                 method: "POST",
+                credentials: "same-origin",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "X-XSRF-TOKEN": csrf.token
                 },
                 body: JSON.stringify({
                     username: document.getElementById("username").value,
