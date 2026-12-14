@@ -1,6 +1,26 @@
 
 const API = "/api/admin/tables";
 
+async function adminFetch(url, options = {}) {
+    const method = String(options.method || "GET").toUpperCase();
+    const headers = { ...(options.headers || {}) };
+
+    if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+        const csrfResponse = await window.fetch("/api/admin/auth/csrf", {
+            credentials: "same-origin"
+        });
+        if (!csrfResponse.ok) throw new Error("Unable to initialize security token.");
+        const csrf = await csrfResponse.json();
+        headers["X-XSRF-TOKEN"] = csrf.token;
+    }
+
+    return window.fetch(url, {
+        ...options,
+        credentials: "same-origin",
+        headers
+    });
+}
+
 let allRecords = [];
 let currentTable = "events";
 let currentColumns = [];
@@ -167,7 +187,7 @@ async function loadTable(tableName) {
         tableName === "seats" ? "block" : "none";
 
     try {
-        const response = await fetch(`${API}/${tableName}/records`);
+        const response = await adminFetch(`${API}/${tableName}/records`);
         const records = await readResponse(response);
 
         if (!response.ok) {
@@ -535,7 +555,7 @@ async function saveRecord(id, row) {
             throw new Error("No changes to save.");
         }
 
-        const response = await fetch(
+        const response = await adminFetch(
             `${API}/${currentTable}/records/${id}`,
             {
                 method: "PUT",
@@ -571,7 +591,7 @@ async function deleteRecord(id) {
     }
 
     try {
-        const response = await fetch(
+        const response = await adminFetch(
             `${API}/${currentTable}/records/${id}`,
             {
                 method: "DELETE"
@@ -604,7 +624,7 @@ async function openAddRecordForm() {
     form.innerHTML = "<p>Loading fields...</p>";
 
     try {
-        const response = await fetch(
+        const response = await adminFetch(
             `${API}/${currentTable}/columns`
         );
 
@@ -754,7 +774,7 @@ async function addRecord() {
             throw new Error("Enter at least one field.");
         }
 
-        const response = await fetch(
+        const response = await adminFetch(
             `${API}/${currentTable}/records`,
             {
                 method: "POST",
@@ -825,7 +845,7 @@ async function generateSeats(event) {
     submitButton.disabled = true;
 
     try {
-        const response = await fetch("/api/seats/generate", {
+        const response = await adminFetch("/api/seats/generate", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

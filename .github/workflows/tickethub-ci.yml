@@ -1,0 +1,39 @@
+name: TicketHub CI
+
+on:
+  push:
+    branches:
+      - feature/project-rework
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 27
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '27'
+          cache: maven
+
+      - name: Check frontend JavaScript syntax
+        working-directory: booking
+        run: |
+          node --check src/main/resources/static/script.js
+          node --check src/main/resources/static/admin/admin.js
+
+      - name: Run tests and package application
+        working-directory: booking
+        run: |
+          chmod +x mvnw
+          ./mvnw -B clean verify

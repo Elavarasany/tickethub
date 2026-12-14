@@ -12,8 +12,13 @@
 <body>
 
 <header class="navbar">
-    <a href="#" class="logo" onclick="showPage('home')">
-        TICKET<span>HUB</span><b>.</b>
+    <a href="#" class="logo" aria-label="TicketHub home" onclick="showPage('home')">
+        <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <path d="M7 8h26a2 2 0 0 1 2 2v5a5 5 0 0 0 0 10v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a5 5 0 0 0 0-10v-5a2 2 0 0 1 2-2Z" fill="currentColor"/>
+            <path d="M20 11v18" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 3.5"/>
+            <path d="m11 17 2.2 2.2 4.2-4.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="logo-word">TICKET<span>HUB</span></span>
     </a>
 
     <nav class="nav-links" id="navLinks">
@@ -38,9 +43,12 @@
                 <p>Discover movies, concerts and sporting events. Book your favourite seats in seconds.</p>
                 <button class="primary-btn" onclick="showPage('movies')">Explore Events →</button>
             </div>
-            <div class="hero-decoration">
-                <div class="hero-circle">TH</div>
-                <span class="floating-tag">BOOK. EXPERIENCE. REPEAT.</span>
+            <div class="hero-visual" role="img" aria-label="A live concert arena glowing with golden stage lights and an excited crowd">
+                <div class="hero-visual-chip"><span></span> LIVE EXPERIENCES</div>
+                <div class="hero-visual-caption">
+                    <strong>Make it a moment.</strong>
+                    <span>Find your next unforgettable experience.</span>
+                </div>
             </div>
         </div>
 
@@ -235,12 +243,13 @@
         <div class="page-banner">
             <span class="eyebrow">YOUR EXPERIENCES</span>
             <h1>My Bookings</h1>
-            <p>All your tickets, together in one place.</p>
+            <p>Retrieve a booking securely with your Booking ID and private access code.</p>
         </div>
         <div class="content-section">
             <div class="filter-bar">
-                <input type="email" id="bookingEmail" placeholder="Enter your booking email">
-                <button class="primary-btn" onclick="loadBookings()">Find Bookings</button>
+                <input type="number" id="bookingId" placeholder="Booking ID" min="1" required>
+                <input type="text" id="bookingAccessCode" placeholder="Private access code" autocomplete="off" required>
+                <button class="primary-btn" onclick="loadBookings()">Find Booking</button>
             </div>
             <p id="bookingMessage" class="muted"></p>
             <div id="bookingList" class="booking-list"></div>
@@ -253,7 +262,14 @@
 
 <footer class="footer">
     <div class="footer-top">
-        <a href="#" class="logo" onclick="showPage('home')">TICKET<span>HUB</span><b>.</b></a>
+        <a href="#" class="logo" aria-label="TicketHub home" onclick="showPage('home')">
+            <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                <path d="M7 8h26a2 2 0 0 1 2 2v5a5 5 0 0 0 0 10v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a5 5 0 0 0 0-10v-5a2 2 0 0 1 2-2Z" fill="currentColor"/>
+                <path d="M20 11v18" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 3.5"/>
+                <path d="m11 17 2.2 2.2 4.2-4.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-word">TICKET<span>HUB</span></span>
+        </a>
         <p>Making every experience unforgettable.</p>
     </div>
     <div class="footer-bottom">
