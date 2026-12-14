@@ -16,8 +16,6 @@ const API = {
     booking: id =>
         `${API_BASE_URL}/api/bookings/${encodeURIComponent(id)}`,
 
-    customerBookings: email =>
-        `${API_BASE_URL}/api/bookings?email=${encodeURIComponent(email)}`
 };
 
 let events = [];
@@ -1004,6 +1002,12 @@ function renderReceipt(booking) {
                 <strong class="receipt-status">CONFIRMED</strong>
             </div>
 
+            <div class="receipt-item">
+                <span>Private booking access code</span>
+                <strong>${escapeHTML(booking.accessCode || 'Not available')}</strong>
+            </div>
+            <p class="muted">Keep this code private. You need it with your Booking ID to view this booking later. It is shown only once.</p>
+
         </div>
 
         <div class="receipt-total">
@@ -1027,93 +1031,51 @@ function downloadReceipt() {
 // --------------------------------
 
 async function loadBookings() {
-    const email = $("bookingEmail")?.value.trim() || "";
+    const bookingId = $("bookingId")?.value.trim() || "";
+    const accessCode = $("bookingAccessCode")?.value.trim() || "";
     const list = $("bookingList");
     const message = $("bookingMessage");
 
-    if (!email) {
-        if (message) {
-            message.textContent = "Enter your booking email.";
-        }
+    if (!bookingId || !accessCode) {
+        if (message) message.textContent = "Enter both your Booking ID and private access code.";
         return;
     }
-
+    if (!/^\d+$/.test(bookingId)) {
+        if (message) message.textContent = "Enter a valid Booking ID.";
+        return;
+    }
     if (!list || !message) return;
 
-    message.textContent = "Loading bookings...";
+    message.textContent = "Verifying booking access...";
     list.innerHTML = "";
 
     try {
-        const bookings = await apiRequest(
-            API.customerBookings(email)
-        );
+        const booking = await apiRequest(API.booking(bookingId), {
+            headers: { "X-Booking-Access-Code": accessCode }
+        });
 
-        if (!Array.isArray(bookings) || bookings.length === 0) {
-            message.textContent =
-                "No bookings found for this email.";
-            return;
-        }
+        const seats = normalizeSeats(booking.selectedSeats);
+        const eventName = booking.event?.name || "Event";
+        const image = booking.event?.imageUrl || "";
 
-        message.textContent =
-            `${bookings.length} booking(s) found.`;
-
-        list.innerHTML = bookings.map(booking => {
-            const seats = normalizeSeats(booking.selectedSeats);
-
-            const eventName = booking.event?.name || "Event";
-            const image = booking.event?.imageUrl || "";
-
-            return `
-                <div class="booking-card">
-
-                    <img
-                        src="${escapeHTML(image)}"
-                        alt="${escapeHTML(eventName)}"
-                        onerror="this.src='https://placehold.co/200x150?text=Event'"
-                    >
-
-                    <div>
-                        <h3>${escapeHTML(eventName)}</h3>
-
-                        <p>
-                            Booking ID:
-                            #${escapeHTML(booking.id || booking.bookingId || "")}
-                        </p>
-
-                        <p>
-                            Date:
-                            ${escapeHTML(formatDate(booking.eventDate || ""))}
-                        </p>
-
-                        <p>
-                            Time:
-                            ${escapeHTML(formatBookingTime(booking.eventTime || ""))}
-                        </p>
-
-                        <p>
-                            Seats:
-                            ${escapeHTML(seats.join(", "))}
-                        </p>
-
-                        <p>
-                            Total:
-                            ${money(booking.totalPrice)}
-                        </p>
-                    </div>
-
-                    <div>
-                        <span class="booking-status">CONFIRMED</span>
-                    </div>
-
+        message.textContent = "Booking verified.";
+        list.innerHTML = `
+            <div class="booking-card">
+                <img src="${escapeHTML(image)}" alt="${escapeHTML(eventName)}"
+                     onerror="this.src='https://placehold.co/200x150?text=Event'">
+                <div>
+                    <h3>${escapeHTML(eventName)}</h3>
+                    <p>Booking ID: #${escapeHTML(booking.id)}</p>
+                    <p>Date: ${escapeHTML(formatDate(booking.eventDate || ""))}</p>
+                    <p>Time: ${escapeHTML(formatBookingTime(booking.eventTime || ""))}</p>
+                    <p>Seats: ${escapeHTML(seats.join(", "))}</p>
+                    <p>Total: ${money(booking.totalPrice)}</p>
                 </div>
-            `;
-        }).join("");
-
+                <div><span class="booking-status">CONFIRMED</span></div>
+            </div>`;
     } catch (error) {
-        console.error("Unable to load bookings:", error);
-
-        message.textContent =
-            error.message || "Unable to load bookings.";
+        console.error("Unable to load booking:", error);
+        message.textContent = "Booking could not be verified. Check the ID and access code.";
     }
 }
 
