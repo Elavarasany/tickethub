@@ -1,5 +1,6 @@
 package com.example.tickethub.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,7 +19,7 @@ public class Booking {
 
     @ManyToOne
     @JoinColumn(name = "event_id")
-    private com.example.tickethub.entity.Event event;
+    private Event event;
 
     private LocalDate eventDate;
     private String eventTime;
@@ -26,6 +27,10 @@ public class Booking {
     private int ticketQuantity;
     private double totalPrice;
     private LocalDateTime bookingTime;
+
+    @JsonIgnore
+    @Column(name = "access_code_hash", length = 64)
+    private String accessCodeHash;
 
     public Booking() {}
 
@@ -38,7 +43,7 @@ public class Booking {
     public String getCustomerName() { return customerName; }
     public String getCustomerEmail() { return customerEmail; }
     public String getCustomerPhone() { return customerPhone; }
-    public com.example.tickethub.entity.Event getEvent() { return event; }
+    public Event getEvent() { return event; }
     public LocalDate getEventDate() { return eventDate; }
     public String getEventTime() { return eventTime; }
     public String getSelectedSeats() { return selectedSeats; }
@@ -55,4 +60,6 @@ public class Booking {
     public void setSelectedSeats(String value) { selectedSeats = value; }
     public void setTicketQuantity(int value) { ticketQuantity = value; }
     public void setTotalPrice(double value) { totalPrice = value; }
+    public String getAccessCodeHash() { return accessCodeHash; }
+    public void setAccessCodeHash(String value) { accessCodeHash = value; }
 }
