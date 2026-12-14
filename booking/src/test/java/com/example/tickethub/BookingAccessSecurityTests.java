@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,7 +46,13 @@ class BookingAccessSecurityTests {
         when(seatRepository.lockSelectedSeats(eq(10L), eq(date), eq("18:00"), anyList()))
                 .thenReturn(List.of(seat));
         when(bookingRepository.save(any(Booking.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                .thenAnswer(invocation -> {
+                    Booking saved = invocation.getArgument(0);
+                    Field id = Booking.class.getDeclaredField("id");
+                    id.setAccessible(true);
+                    id.set(saved, 1L);
+                    return saved;
+                });
 
         BookingService.BookingCreationResult created = bookingService.createBooking(
                 "Test Customer", "customer@example.com", "9876543210",
