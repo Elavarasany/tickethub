@@ -10,7 +10,7 @@ RUN chmod +x mvnw
 
 COPY src ./src
 
-RUN ./mvnw -B clean package -DskipTests
+RUN ./mvnw -B clean verify
 
 FROM eclipse-temurin:27-jre
 
