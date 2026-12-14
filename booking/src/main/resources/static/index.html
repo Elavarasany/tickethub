@@ -239,8 +239,9 @@
         </div>
         <div class="content-section">
             <div class="filter-bar">
-                <input type="email" id="bookingEmail" placeholder="Enter your booking email">
-                <button class="primary-btn" onclick="loadBookings()">Find Bookings</button>
+                <input type="number" id="bookingId" placeholder="Booking ID" min="1" required>
+                <input type="text" id="bookingAccessCode" placeholder="Private access code" autocomplete="off" required>
+                <button class="primary-btn" onclick="loadBookings()">Find Booking</button>
             </div>
             <p id="bookingMessage" class="muted"></p>
             <div id="bookingList" class="booking-list"></div>
